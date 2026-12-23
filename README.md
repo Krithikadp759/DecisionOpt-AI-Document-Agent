@@ -1,11 +1,11 @@
 
 # DecisionOpt – AI Document Decision Agent
 
-An AI-powered document question-answering application built using **Retrieval-Augmented Generation (RAG)**, Python, Streamlit, LangChain, ChromaDB, and Ollama.
+An AI-powered document analysis and question-answering application built using **Python, Streamlit, Retrieval-Augmented Generation (RAG), LangChain, Ollama, and ChromaDB**.
 
-DecisionOpt allows users to upload PDF and TXT documents, extract and index their content, and ask natural-language questions. It retrieves relevant information from the uploaded documents and uses a locally running Large Language Model (LLM) to generate context-aware answers.
+DecisionOpt allows users to upload PDF and TXT documents, index their content, and ask questions in natural language. It retrieves relevant passages from the uploaded documents and uses a locally running Large Language Model (LLM) to generate context-aware answers.
 
-The application runs locally using Ollama, allowing users to experiment with document-based AI without depending on cloud-hosted LLM APIs.
+The application uses locally hosted AI models through Ollama, avoiding dependence on cloud-hosted LLM APIs for its core question-answering workflow.
 
 ---
 
@@ -16,38 +16,39 @@ The application runs locally using Ollama, allowing users to experiment with doc
 | Project Name | DecisionOpt – AI Document Decision Agent |
 | Project Type | Generative AI / RAG Application |
 | Programming Language | Python |
-| User Interface | Streamlit |
+| Frontend | Streamlit |
 | AI Architecture | Retrieval-Augmented Generation (RAG) |
+| LLM Framework | LangChain |
 | LLM Runtime | Ollama |
 | Chat Model | llama3.2 |
 | Embedding Model | nomic-embed-text |
 | Vector Database | ChromaDB |
 | Document Processing | PyPDF |
-| Framework | LangChain |
 
 ---
 
 ## Problem Statement
 
-Finding relevant information in lengthy documents can be time-consuming, particularly when users need answers to specific questions.
+Finding specific information in lengthy documents can be time-consuming. Users often need to read multiple pages manually to locate relevant details.
 
-Traditional document reading requires manually searching through pages and identifying relevant information.
+DecisionOpt addresses this challenge by combining document processing, semantic search, vector embeddings, and Large Language Models.
 
-DecisionOpt addresses this problem by combining document processing, semantic search, and locally running language models to provide a conversational interface for querying uploaded documents.
+Instead of manually searching through documents, users can ask questions and receive answers generated using relevant passages retrieved from their uploaded files.
 
 ---
 
 ## Key Features
 
-- **Document Upload:** Upload PDF and TXT files through the Streamlit interface.
-- **Text Extraction:** Extract textual content from uploaded PDF documents using PyPDF.
-- **Text Chunking:** Split extracted content into smaller chunks for efficient retrieval.
-- **Vector Embeddings:** Convert document chunks into numerical embeddings using Ollama.
-- **Vector Storage:** Store and retrieve document embeddings using ChromaDB.
-- **Semantic Search:** Retrieve relevant document passages based on user questions.
-- **AI-Powered Answers:** Generate context-aware responses using the Ollama language model.
-- **Source Inspection:** Expand retrieved passages to inspect source text and page information where available.
-- **Local Execution:** Run the application using locally hosted AI models through Ollama.
+- **Multiple Document Uploads:** Upload PDF and TXT documents through an interactive Streamlit interface.
+- **PDF Text Extraction:** Extract text page by page using PyPDF.
+- **Document Chunking:** Split extracted content into smaller chunks for efficient retrieval.
+- **Vector Embeddings:** Generate document embeddings using Ollama's `nomic-embed-text` model.
+- **Vector Database:** Store document embeddings and metadata in ChromaDB.
+- **Semantic Search:** Retrieve relevant document passages based on natural-language questions.
+- **AI-Powered Question Answering:** Generate context-aware answers using the `llama3.2` model.
+- **Source Inspection:** View retrieved document passages with their source filenames and page information.
+- **Local AI Execution:** Run the language and embedding models locally through Ollama.
+- **Document Management:** Clear the currently indexed document collection through the application interface.
 
 ---
 
@@ -55,61 +56,69 @@ DecisionOpt addresses this problem by combining document processing, semantic se
 
 DecisionOpt follows a Retrieval-Augmented Generation workflow.
 
-### Document Indexing
+### 1. Document Processing and Indexing
 
-1. User uploads PDF or TXT documents.
-2. The application extracts the document text.
-3. LangChain text splitters divide the text into smaller chunks.
-4. Ollama embedding model converts chunks into vector embeddings.
-5. ChromaDB stores the embeddings and associated document information.
+1. Users upload PDF or TXT files.
+2. PDF documents are processed page by page using PyPDF.
+3. Extracted text is divided into smaller chunks using LangChain's RecursiveCharacterTextSplitter.
+4. Ollama generates vector embeddings for the document chunks.
+5. ChromaDB stores the embeddings along with document metadata.
 
-### Question Answering
+### 2. Question Answering
 
-1. User enters a natural-language question.
-2. The question is converted into an embedding.
-3. ChromaDB retrieves relevant document chunks through similarity search.
-4. Retrieved passages are passed to the language model as context.
-5. Ollama generates an answer based on the retrieved information.
-6. The application displays the answer and retrieved passages for inspection.
+1. Users enter a question in natural language.
+2. The application converts the question into an embedding.
+3. ChromaDB performs similarity search to retrieve relevant passages.
+4. The retrieved passages are added to the LLM prompt as context.
+5. Ollama's `llama3.2` model generates an answer using the supplied context.
+6. The application displays the answer and provides access to the retrieved source passages.
 
 ### RAG Workflow
 
 ```text
-       DOCUMENT UPLOAD
-              |
-              v
-      PDF / TXT FILES
-              |
-              v
-       TEXT EXTRACTION
-              |
-              v
-        TEXT CHUNKING
-              |
-              v
-     OLLAMA EMBEDDINGS
-              |
-              v
-       CHROMADB VECTOR
-           STORAGE
-              |
-              v
-       USER QUESTION
-              |
-              v
-      SEMANTIC RETRIEVAL
-              |
-              v
-     RELEVANT DOCUMENT
-          CONTEXT
-              |
-              v
-       OLLAMA LLM
-        (llama3.2)
-              |
-              v
-       AI-GENERATED
-           ANSWER
+       PDF / TXT DOCUMENTS
+                |
+                v
+         TEXT EXTRACTION
+                |
+                v
+          TEXT CHUNKING
+       (1000 characters)
+       (150 overlap)
+                |
+                v
+       OLLAMA EMBEDDINGS
+       (nomic-embed-text)
+                |
+                v
+       CHROMADB VECTOR STORE
+                |
+                |
+        USER QUESTION
+                |
+                v
+       QUESTION EMBEDDING
+                |
+                v
+        SEMANTIC SEARCH
+                |
+                v
+      RELEVANT DOCUMENT
+          PASSAGES
+                |
+                v
+        LANGCHAIN PROMPT
+                |
+                v
+       OLLAMA CHAT MODEL
+           (llama3.2)
+                |
+                v
+       CONTEXTUAL ANSWER
+                |
+                v
+       SOURCE PASSAGES
+          DISPLAYED
 ```
 
 ---
@@ -119,208 +128,205 @@ DecisionOpt follows a Retrieval-Augmented Generation workflow.
 | Technology | Purpose |
 |---|---|
 | Python | Core application development |
-| Streamlit | Interactive web interface |
-| LangChain | Text splitting and prompt pipeline |
-| Ollama | Local LLM and embedding model execution |
+| Streamlit | Interactive user interface |
+| LangChain Core | Prompt templates and document handling |
+| LangChain Text Splitters | Document chunking |
+| LangChain Ollama | Integration with locally hosted LLMs and embeddings |
+| LangChain Chroma | Vector database integration |
+| Ollama | Local AI model execution |
 | llama3.2 | Natural-language answer generation |
-| nomic-embed-text | Document and query embeddings |
-| ChromaDB | Vector storage and similarity retrieval |
+| nomic-embed-text | Text embedding generation |
+| ChromaDB | Vector storage and similarity search |
 | PyPDF | PDF text extraction |
-| Git & GitHub | Version control and source code hosting |
+| Git & GitHub | Version control |
 
 ---
 
-## Prerequisites
+## Project Structure
 
-Install the following before running the application:
-
-- Python 3.11 or Python 3.12.
-- Ollama.
-- Git.
-- Visual Studio Code or another Python IDE.
-
-Download Ollama:
-
-https://ollama.com/download
-
-Verify Python installation:
-
-```powershell
-python --version
+```text
+DecisionOpt-AI-Document-Agent/
+│
+├── app.py
+│
+├── requirements.txt
+│
+├── README.md
+│
+├── .gitignore
+│
+└── chroma_db/
+    └── Local vector database files
 ```
 
-Verify Ollama installation:
-
-```powershell
-ollama --version
-```
+Note: `chroma_db/` is created by the application when documents are indexed.
 
 ---
 
 ## Installation and Setup
 
+### Prerequisites
+
+Install the following:
+
+- Python 3.11 or 3.12
+- Ollama
+- Git
+- Visual Studio Code or another Python IDE
+
+Download Ollama: https://ollama.com/download
+
+Verify the installations:
+
+```bash
+python --version
+ollama --version
+```
+
 ### Step 1: Clone the Repository
 
-```powershell
+```bash
 git clone https://github.com/Krithikadp759/DecisionOpt-AI-Document-Agent.git
 ```
 
 ### Step 2: Navigate to the Project Directory
 
-```powershell
+```bash
 cd DecisionOpt-AI-Document-Agent
 ```
 
 ### Step 3: Create a Virtual Environment
 
-Python 3.11:
-
-```powershell
+```bash
 py -3.11 -m venv .venv
 ```
 
-### Step 4: Activate the Environment
+### Step 4: Activate the Virtual Environment
+
+For Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-If PowerShell blocks script execution, use Command Prompt:
+For Windows Command Prompt:
 
 ```cmd
 .venv\Scripts\activate.bat
 ```
 
-### Step 5: Upgrade pip
+### Step 5: Install Dependencies
 
-```powershell
+```bash
 python -m pip install --upgrade pip
-```
-
-### Step 6: Install Dependencies
-
-```powershell
 pip install -r requirements.txt
 ```
 
----
+### Step 6: Download the Ollama Models
 
-## Download Required AI Models
+Download the chat model:
 
-DecisionOpt uses Ollama to run the language model and embedding model locally.
-
-Download the default chat model:
-
-```powershell
+```bash
 ollama pull llama3.2
 ```
 
 Download the embedding model:
 
-```powershell
+```bash
 ollama pull nomic-embed-text
 ```
 
-Verify the downloaded models:
+Verify the installed models:
 
-```powershell
+```bash
 ollama list
 ```
 
-Keep the Ollama service running while using the application.
+Make sure Ollama is running before launching the application. If required, start it in a separate terminal:
 
-If Ollama is not already running, start it in a separate terminal:
-
-```powershell
+```bash
 ollama serve
 ```
 
----
+### Step 7: Run the Application
 
-## Run the Application
-
-Start the Streamlit application:
-
-```powershell
+```bash
 streamlit run app.py
 ```
 
-Open the local URL displayed in the terminal.
+Open the local URL displayed in the terminal. The default Streamlit address is:
 
-Usually:
-
+```text
 http://localhost:8501
+```
 
 ---
 
-## How to Use DecisionOpt
+## How to Use the Application
 
-1. Launch the Streamlit application.
+1. Launch DecisionOpt using Streamlit.
 2. Upload one or more PDF or TXT documents.
-3. Click **Index uploaded documents**.
-4. Wait for the document indexing process to complete.
+3. Select **Index uploaded documents**.
+4. Wait for the application to extract, split, embed, and index the document content.
 5. Enter a question related to the uploaded documents.
-6. Click **Generate answer**.
-7. Review the generated answer.
-8. Expand the retrieved passages to inspect the supporting document content and page information where available.
+6. Select the number of relevant passages to retrieve.
+7. Click **Generate answer**.
+8. Review the generated response.
+9. Expand **View retrieved source passages** to inspect the supporting document content.
 
 ---
 
-## Important Implementation Notes
+## Important Implementation Details
 
-- The starter version replaces the previously indexed collection when a new batch of documents is indexed.
-- Text-based PDFs are supported directly.
-- Scanned or image-only PDFs require OCR before their contents can be indexed.
-- The default chat model is `llama3.2`.
-- The default embedding model is `nomic-embed-text`.
-- Models can be changed through the application sidebar where supported.
-- Response speed depends on available system RAM, CPU, and GPU resources.
+- The application uses a chunk size of 1,000 characters and a chunk overlap of 150 characters.
+- The number of retrieved passages can be selected between 1 and 8, with a default of 4.
+- Document source names and page numbers are retained as metadata.
+- A new indexing operation replaces the previously indexed collection.
+- The ChromaDB database is stored locally in the project directory.
+- The application uses a temperature of 0 for answer generation.
+- Scanned or image-only PDFs require OCR before their text can be extracted.
+- Response speed depends on available system resources and the selected local models.
 
 ---
 
-## Privacy and Security
+## Privacy Considerations
 
-DecisionOpt is designed for local execution using Ollama.
+DecisionOpt uses locally hosted Ollama models for document embedding and answer generation.
 
-However, local execution alone does not guarantee complete data security.
+However, local execution does not automatically guarantee complete data security.
 
-- Documents are processed by the local application and configured local models.
-- Avoid exposing the Streamlit application to public networks without appropriate security controls.
-- Do not upload confidential documents to public deployments without authentication and suitable data protection measures.
-- Review storage and logging configurations before using sensitive documents.
+- Avoid exposing the application to public networks without appropriate security controls.
+- Protect confidential documents and local database files.
+- Review storage and logging configurations before processing sensitive information.
 
 ---
 
 ## Future Enhancements
 
-- Add support for DOCX and additional document formats.
-- Implement OCR for scanned PDF documents.
-- Add persistent document collections.
-- Support multiple document collections and document management.
-- Improve source citations and answer traceability.
+- Add DOCX and additional document format support.
+- Implement OCR for scanned PDFs.
+- Support multiple persistent document collections.
 - Add conversation history and chat memory.
-- Introduce hybrid search using keyword and semantic retrieval.
-- Add evaluation metrics for retrieval quality and answer accuracy.
-- Improve error handling and model availability checks.
+- Improve source citations and answer traceability.
+- Introduce hybrid keyword and semantic search.
 - Add automated tests for document processing and retrieval.
+- Improve model availability checks and error handling.
 
 ---
 
 ## Skills Demonstrated
 
-This project demonstrates practical exposure to:
-
-- Python Application Development.
-- Generative AI and Large Language Models.
-- Retrieval-Augmented Generation (RAG).
-- Natural Language Processing fundamentals.
-- Semantic Search and Vector Embeddings.
-- Vector Databases using ChromaDB.
-- LangChain Framework.
-- Local LLM Integration using Ollama.
-- PDF Processing and Text Extraction.
-- Streamlit Application Development.
-- Prompt Engineering Fundamentals.
+- Python Application Development
+- Generative AI and Large Language Models
+- Retrieval-Augmented Generation (RAG)
+- LangChain Framework
+- Prompt Engineering
+- Vector Embeddings
+- Semantic Search
+- ChromaDB Vector Database
+- Local LLM Integration using Ollama
+- PDF Processing
+- Streamlit Application Development
 
 ---
 
@@ -334,11 +340,4 @@ This project demonstrates practical exposure to:
 **Project Repository:**  
 https://github.com/Krithikadp759/DecisionOpt-AI-Document-Agent
 
----
-
-## Project Purpose
-
-DecisionOpt was developed as a practical Generative AI project to explore how Retrieval-Augmented Generation can connect private document collections with Large Language Models.
-
-It demonstrates the integration of document processing, vector embeddings, semantic retrieval, and local LLM-based question answering in a single application.
 
